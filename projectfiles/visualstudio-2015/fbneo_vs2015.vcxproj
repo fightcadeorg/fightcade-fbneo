@@ -462,6 +462,49 @@
     <ClCompile Include="..\..\src\burn\drv\atari\d_akkaarrh.cpp" />
     <ClCompile Include="..\..\src\burn\drv\atari\d_arcadecl.cpp" />
     <ClCompile Include="..\..\src\burn\drv\atari\d_atarig1.cpp" />
+    <ClCompile Include="..\..\src\burn\drv\atari\d_atarigt.cpp" />
+    <ClCompile Include="..\..\src\burn\devices\ragerecomp\rr_machine.c">
+      <AdditionalOptions>/std:c11 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="..\..\src\burn\devices\ragerecomp\rr_mem.c">
+      <AdditionalOptions>/std:c11 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="..\..\src\burn\devices\ragerecomp\rr_c31.c">
+      <AdditionalOptions>/std:c11 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="..\..\src\burn\devices\ragerecomp\rr_m68k.c">
+      <AdditionalOptions>/std:c11 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="..\..\src\burn\devices\ragerecomp\rr_m68kdis.c">
+      <AdditionalOptions>/std:c11 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="..\..\src\burn\devices\ragerecomp\rr_cage.c">
+      <AdditionalOptions>/std:c11 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="..\..\src\burn\devices\ragerecomp\rr_adjust.c">
+      <AdditionalOptions>/std:c11 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="..\..\src\burn\devices\ragerecomp\rr_eeprom.c">
+      <AdditionalOptions>/std:c11 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="..\..\src\burn\devices\ragerecomp\rr_gtvid.c">
+      <AdditionalOptions>/std:c11 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="..\..\src\burn\devices\ragerecomp\rr_state.c">
+      <AdditionalOptions>/std:c11 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="..\..\src\burn\devices\ragerecomp\rr_game.c">
+      <AdditionalOptions>/std:c11 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="..\..\src\burn\devices\ragerecomp\rr_xga.c">
+      <AdditionalOptions>/std:c11 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="..\..\src\burn\devices\ragerecomp\rr_controls.c">
+      <AdditionalOptions>/std:c11 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="..\..\src\burn\devices\ragerecomp\rr_interpreter.c">
+      <AdditionalOptions>/std:c11 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
     <ClCompile Include="..\..\src\burn\drv\atari\d_badlands.cpp" />
     <ClCompile Include="..\..\src\burn\drv\atari\d_batman.cpp" />
     <ClCompile Include="..\..\src\burn\drv\atari\d_blstroid.cpp" />
