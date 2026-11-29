@@ -5,8 +5,8 @@ Public Release: https://www.fightcade.com
 ## FinalBurn Neo
 Official Forum: https://neo-source.com
 
-## How to Compile
-NOTE: You will need at least VS2015 to build FightcadeFBNeo.
+## Build with Visual Studio
+Choose a Visual Studio toolset with C11 support for the Atari GT interpreter. The project is in the original `visualstudio-2015` directory.
 
 **1)** Download, install and run Visual Studio IDE Community Edition from https://visualstudio.microsoft.com/.
 
@@ -37,3 +37,25 @@ You need to put NASM.EXE somewhere in your PATH. You can put it in your Windows 
 **13)** Run '*fcadefbneo.exe*' that was compiled in the 'build' directory, or you can use '*Debug*' it from Visual Studio, it will launch it from that folder (debug version is '*fcadefbneod.exe*'
 
 **14)** If you want to test a new detector, put it in '*build\detector*'.
+
+## Build with portable MinGW on Windows
+
+Use Python 3.10 or newer, the x64 w64devkit 2.10 release with the i686 compiler tools, and Perl. The build script reads the Visual Studio Win32 Release project and generates its driver registry and resources.
+
+From the repository root, run the following command with the path to your extracted w64devkit.
+
+    python tools/build-fcadefbneo-mingw.py --toolchain C:\tools\w64devkit
+
+The build writes build/mingw-i686/fcadefbneo.exe. Use --out to select another output directory. The script finds Perl on PATH or in the default Git for Windows installation. Use --perl to specify another perl.exe.
+
+For a local compatibility test, stage the executable with the runtime DLLs and data from your Fightcade FBNeo installation in a separate directory. The executable imports the existing 32-bit ggponet.dll and d3dx9_43.dll.
+
+### Direct-session diagnostics
+
+Add --ggpo-diagnostics when building to enable trace output for primrage and primrageo. In each test process environment, set FBNEO_GGPO_TRACE to the path for that player's trace. Set FBNEO_GGPO_SCRIPTED_INPUT to 1 to exercise synchronized coin, start, directional and attack inputs.
+
+Run each player with this direct-session argument format, using the same game revision on both peers.
+
+    fcadefbneo.exe "quark:direct,<game>,<local-port>,<peer-ip>,<peer-port>,<player>,<delay>,0" -w
+
+Player numbers are 0 and 1. Swap the local and peer ports for the other player. The trace reports GGPO's save, load, and rollback callbacks. It also logs a game-state checksum every 30 GGPO frames. Compare the last recorded checksum for a shared frame because a corrected replay can save the same frame again.

@@ -3,6 +3,72 @@
 #include "ggpoclient.h"
 #include "ggpo_perfmon.h"
 
+#ifdef FBNEO_GGPO_DIAGNOSTICS
+#include "zlib.h"
+
+static FILE* ggpoTrace;
+static bool scriptedInput;
+static unsigned scriptedFrame;
+
+static void TraceDirectSession(const char* game, int player, int delay)
+{
+	if (strcmp(game, "primrage") != 0 && strcmp(game, "primrageo") != 0) return;
+
+	TCHAR path[MAX_PATH];
+	DWORD length = GetEnvironmentVariable(_T("FBNEO_GGPO_TRACE"), path, _countof(path));
+	if (length > 0 && length < _countof(path)) {
+		ggpoTrace = _tfopen(path, _T("w"));
+	}
+	TCHAR flag[2];
+	scriptedInput = GetEnvironmentVariable(_T("FBNEO_GGPO_SCRIPTED_INPUT"), flag, _countof(flag)) == 1
+		&& flag[0] == _T('1');
+	if (ggpoTrace && !scriptedInput) {
+		scriptedInput = GetFileAttributes(_T("ggpo-scripted-input.flag")) != INVALID_FILE_ATTRIBUTES;
+	}
+	scriptedFrame = 0;
+	if (ggpoTrace) {
+		fprintf(ggpoTrace, "session_start game=%s player=%d delay=%d scripted=%d\n",
+			game, player, delay, scriptedInput);
+		fflush(ggpoTrace);
+	}
+}
+
+static void TraceEvent(const char* event, int frame)
+{
+	if (!ggpoTrace) return;
+	fprintf(ggpoTrace, "%s frame=%d\n", event, frame);
+	fflush(ggpoTrace);
+}
+
+static void TraceState(const char* event, int frame, const void* state, int bytes)
+{
+	if (!ggpoTrace || bytes <= 0) return;
+	unsigned long hash = crc32(0, (const Bytef*)state, (uInt)bytes);
+	fprintf(ggpoTrace, "%s frame=%d bytes=%d crc32=%08lx\n",
+		event, frame, bytes, hash);
+	fflush(ggpoTrace);
+}
+
+static unsigned PrimalRageTestInput(unsigned frame, int player)
+{
+	// The ten digital inputs are serialized in the driver's input-list order.
+	const unsigned coin = 1u << 0;
+	const unsigned start = 1u << 1;
+	const unsigned left = 1u << 4;
+	const unsigned right = 1u << 5;
+	const unsigned attack = 1u << 6;
+	unsigned phase = frame + (player == 0 ? 0 : 7);
+	unsigned input = 0;
+	if (frame >= 180 && frame < 900 && phase % 120 < 3) input |= coin;
+	if (frame >= 500 && frame < 1000 && phase % 60 < 3) input |= start;
+	if (frame >= 650) {
+		if (phase % 46 < 9) input |= attack;
+		if (phase % 72 < 12) input |= player == 0 ? right : left;
+	}
+	return input;
+}
+#endif
+
 GGPOSession *ggpo = NULL;
 bool bSkipPerfmonUpdates = false;
 
@@ -166,6 +232,9 @@ bool __cdecl ggpo_on_event_callback(GGPOEvent *info)
 		break;
 
 	case GGPO_EVENTCODE_RUNNING: {
+#ifdef FBNEO_GGPO_DIAGNOSTICS
+		TraceEvent("synchronized", scriptedFrame);
+#endif
 		VidOverlaySetSystemMessage(_T(""));
 		VidSSetSystemMessage(_T(""));
 		// send ReceiveVersion message
@@ -266,6 +335,9 @@ bool __cdecl ggpo_advance_frame_callback(int flags)
 	bSkipPerfmonUpdates = true;
 	nFramesEmulated--;
 	nRollbackFrames++;
+#ifdef FBNEO_GGPO_DIAGNOSTICS
+	TraceEvent("rollback_frame", scriptedFrame);
+#endif
 	RunFrame(0, 0, 0);
 	bSkipPerfmonUpdates = false;
 	return true;
@@ -376,6 +448,9 @@ bool __cdecl ggpo_save_game_state_callback(unsigned char **buffer, int *len, int
 		data[4] = (start1 & 0xff) | ((start2 & 0xff) << 8);
 	}
 	memcpy((*buffer) + ggpo_state_header_size, gAcbBuffer, payloadsize);
+#ifdef FBNEO_GGPO_DIAGNOSTICS
+	if (frame % 30 == 0) TraceState("save", frame, gAcbBuffer, payloadsize);
+#endif
 	return false;
 }
 
@@ -422,6 +497,9 @@ bool __cdecl ggpo_load_game_state_callback(unsigned char *buffer, int len)
 	nAcbLoadState = 0;
 	nAcbVersion = nBurnVer;
 	nRollbackCount++;
+#ifdef FBNEO_GGPO_DIAGNOSTICS
+	TraceState("load", scriptedFrame, buffer, (int)(gAcbScanPointer - (char*)buffer));
+#endif
 	return true;
 }
 
@@ -547,6 +625,9 @@ void QuarkInit(TCHAR *tconnect)
 		iPlayer = player;
 		iDelay = delay;
 		iSeed = 0;
+#ifdef FBNEO_GGPO_DIAGNOSTICS
+		TraceDirectSession(game, player, delay);
+#endif
 		ggpo = ggpo_start_session(&cb, game, localPort, server, remotePort, player);
 		ggpo_set_frame_delay(ggpo, delay);
 		VidOverlaySetSystemMessage(_T("Connecting..."));
@@ -614,6 +695,11 @@ void QuarkEnd()
 {
 	ConfigGameSave(bSaveInputs);
 	ggpo_close_session(ggpo);
+#ifdef FBNEO_GGPO_DIAGNOSTICS
+	if (ggpoTrace) fclose(ggpoTrace);
+	ggpoTrace = NULL;
+	scriptedInput = false;
+#endif
 	kNetGame = 0;
 	bMediaExit = true;
 
@@ -635,7 +721,22 @@ void QuarkRunIdle(int ms)
 
 bool QuarkGetInput(void *values, int size, int players)
 {
-	return ggpo_synchronize_input(ggpo, values, size, players);
+	#ifdef FBNEO_GGPO_DIAGNOSTICS
+	if (scriptedInput && !bSkipPerfmonUpdates && size >= 2) {
+		const unsigned input = PrimalRageTestInput(scriptedFrame, iPlayer);
+		unsigned char* local = (unsigned char*)values;
+		local[0] = (unsigned char)input;
+		local[1] = (unsigned char)((local[1] & 0xfc) | (input >> 8));
+	}
+#endif
+	bool synchronized = ggpo_synchronize_input(ggpo, values, size, players);
+#ifdef FBNEO_GGPO_DIAGNOSTICS
+	if (synchronized && !bSkipPerfmonUpdates) {
+		scriptedFrame++;
+		if (scriptedFrame % 60 == 0) TraceEvent("frame", scriptedFrame);
+	}
+#endif
+	return synchronized;
 }
 
 bool QuarkIncrementFrame()

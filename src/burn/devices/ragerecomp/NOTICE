@@ -1,0 +1,81 @@
+RageRecomp third-party notices
+==============================
+
+This program contains no game code or game data. It runs the player's own
+MAME ROM files, which are never committed to this repository.
+
+1. Hardware behaviour reference: MAME (BSD-3-Clause)
+----------------------------------------------------
+The Atari GT memory map, CAGE audio board behaviour, RLE motion-object
+renderer, colour-RAM compositor and XGA protection behaviour implemented
+here were derived from MAME's driver sources (src/mame/atari/atarigt*,
+src/mame/atari/atarirle*, src/mame/atari/atarixga*, src/mame/shared/cage*).
+MAME is available at https://github.com/mamedev/mame under the licence below.
+
+    BSD 3-Clause License
+
+    Copyright (c) MAME contributors, All rights reserved.
+
+    Redistribution and use in source and binary forms, with or without
+    modification, are permitted provided that the following conditions are met:
+
+    1. Redistributions of source code must retain the above copyright notice,
+       this list of conditions and the following disclaimer.
+
+    2. Redistributions in binary form must reproduce the above copyright
+       notice, this list of conditions and the following disclaimer in the
+       documentation and/or other materials provided with the distribution.
+
+    3. Neither the name of the copyright holder nor the names of its
+       contributors may be used to endorse or promote products derived from
+       this software without specific prior written permission.
+
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+    AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+    IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+    ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+    LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+    CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+    SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+    INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+    CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+    ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+    POSSIBILITY OF SUCH DAMAGE.
+
+2. miniz (MIT licence)
+---------------------
+src/third_party/miniz/ is the miniz ZIP/deflate library by Rich Geldreich
+et al., used to read MAME ROM zip files. See src/third_party/miniz/LICENSE.
+
+3. UltraCombo frontend (MIT licence)
+------------------------------------
+The windowed frontend (src/frontend.c, osd.c, config.c, video.c,
+shaders.c, gl_funcs.h, png.c, icon.c, controller_labels.c, picker.c), the
+module builder's compiler handling (src/rec_build.c), the packaging scripts
+(tools/package.sh, tools/fetch-deps.sh, tools/install_shaders.py,
+tools/lola_retro.py) and the release workflow are adapted from UltraCombo,
+https://github.com/thefixinhixon/UltraCombo, Copyright (c) 2026
+thefixinhixon, under the MIT licence (the same terms as LICENSE).
+
+4. stb_image (public domain / MIT)
+----------------------------------
+src/third_party/stb_image.h by Sean Barrett, used to load shader lookup
+textures. Dual-licensed public domain / MIT; see the end of that file.
+
+5. LZMA SDK (public domain)
+---------------------------
+src/third_party/lzma/ is the 7z reader from Igor Pavlov's LZMA SDK 25.01,
+placed in the public domain by its author, used to read MAME's .7z ROM
+sets. See src/third_party/lzma/README.txt.
+
+6. Shader presets
+-----------------
+shaders/ holds libretro GLSL presets (crt-lottes, crt-hyllian, crt-1tap,
+crt-2tap, xBR, ScaleFX) and Lola Retro's arcade-15khz, each under the
+permissive licence in its file or folder; see shaders/README.txt.
+`make shaders-extra` fetches GPL presets for local use; they are separate
+files read at run time.
+
+Release packages additionally carry SDL2 (zlib), Zig (MIT) and TinyCC
+(LGPL 2.1, loaded as a separate library); their licences are in the
+packages' licenses/ folder.
